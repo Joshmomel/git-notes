@@ -1,0 +1,33 @@
+# macOS and editor noise
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Claude Code local project config/symlinks
+.claude/
+
+# Runtime caches and temporary files
+.cache/
+.tmp/
+tmp/
+
+# Dependency/build output if helper scripts are added later
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# git-notes target-repo cache. Facts, wiki, reviews, and git-notes.yaml are committed.
+events/cache/
+
+# Local scratch/reference files that should not be committed
+local/

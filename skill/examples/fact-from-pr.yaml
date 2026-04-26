@@ -1,0 +1,90 @@
+# Example: facts extracted from one PR.
+#
+# Source PR: https://github.com/org/app/pull/1234
+#   Title: "Use Redis-backed sessions"
+#   Body: Describes problem (JWT logout not immediate), proposes Redis-backed
+#         sessions with 24h TTL, lists alternatives (signed JWTs with denylist,
+#         hybrid).
+#   Linked issue: org/app#42 ("Sessions must be revocable").
+#   Review thread: @bob: "We need server-side revocation." (kept).
+#                  @carol: "Why not signed JWTs with a short denylist?"
+#                          → @alice: "Denylist scaling concerns; see issue #42."
+#   Diff: src/auth/session.ts (new RedisSessionStore), tests added.
+#
+# After parsing, the parser proposes 4 candidate facts. Note:
+# - One capability fact for the new behavior.
+# - One decision fact capturing *what* was decided.
+# - One alternative-rejected fact for the JWT denylist option.
+# - One invariant fact captured from the linked issue.
+# After reconciliation, ULID ids are assigned and review_state set.
+# The example below shows the final stored form in facts/modules/auth.yaml.
+# The related decision facts live in fact-from-pr-decision.yaml. Real storage
+# still uses one YAML document per subject file.
+
+# facts/modules/auth.yaml
+schema_version: 1
+subject:
+  kind: module
+  ref: auth
+generated_at: 2026-04-26T10:00:00Z
+facts:
+  - id: fact_01H7JXYZ8C9PQRS6T0VWXYZAB1
+    type: capability
+    claim: "Session tokens are stored server-side in Redis with a 24-hour TTL."
+    rationale: >
+      Server-side storage enables immediate revocation. The 24-hour TTL bounds
+      session lifetime without forcing frequent re-authentication.
+    derivation: event
+    sources:
+      - kind: pr
+        repo: org/app
+        number: 1234
+        url: https://github.com/org/app/pull/1234
+        role: introduced
+      - kind: review-comment
+        repo: org/app
+        number: 1234
+        comment_id: "RC_kwDO567890"
+        url: https://github.com/org/app/pull/1234#discussion_r567890
+        author: "@bob"
+        quote: "We need server-side revocation."
+        role: reinforced
+    code_refs:
+      - path: src/auth/session.ts
+        symbol: RedisSessionStore
+        role: implements
+      - path: src/auth/session.test.ts
+        symbol: RedisSessionStore
+        role: tests
+    validity: current
+    review_state: accepted
+    confidence: high
+    extracted_at: 2026-04-26T10:00:00Z
+    extractor_version: v1
+    tags: [redis, session, revocation]
+
+  - id: fact_01H7JXYZ8C9PQRS6T0VWXYZAB2
+    type: invariant
+    claim: "Logout must take effect immediately for the affected session."
+    rationale: >
+      Originated as a hard requirement in the linked issue. Drives the choice
+      of server-side session storage.
+    derivation: event
+    sources:
+      - kind: issue
+        repo: org/app
+        number: 42
+        url: https://github.com/org/app/issues/42
+        role: introduced
+        quote: "JWT logout is not immediate; we need server-side state."
+      - kind: pr
+        repo: org/app
+        number: 1234
+        url: https://github.com/org/app/pull/1234
+        role: reinforced
+    validity: current
+    review_state: accepted
+    confidence: high
+    extracted_at: 2026-04-26T10:00:00Z
+    extractor_version: v1
+    tags: [session, revocation, security]

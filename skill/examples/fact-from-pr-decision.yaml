@@ -1,0 +1,68 @@
+# Example: decision facts extracted from the same PR as fact-from-pr.yaml.
+#
+# Source PR: https://github.com/org/app/pull/1234
+# Real storage path: facts/decisions/session-storage.yaml
+
+schema_version: 1
+subject:
+  kind: decision
+  ref: session-storage
+generated_at: 2026-04-26T10:00:00Z
+facts:
+  - id: fact_01H7JXYZ8C9PQRS6T0VWXYZAB3
+    type: decision
+    claim: "Sessions are Redis-backed with server-side revocation, not JWT-based."
+    rationale: >
+      Chosen to satisfy the "logout must be immediate" invariant from issue #42.
+      JWT-based alternatives all required out-of-band coordination (denylist,
+      short TTLs, hybrid) without removing the underlying race condition.
+    derivation: event
+    sources:
+      - kind: pr
+        repo: org/app
+        number: 1234
+        url: https://github.com/org/app/pull/1234
+        role: introduced
+      - kind: issue
+        repo: org/app
+        number: 42
+        url: https://github.com/org/app/issues/42
+        role: reinforced
+    validity: current
+    review_state: accepted
+    confidence: high
+    extracted_at: 2026-04-26T10:00:00Z
+    extractor_version: v1
+    tags: [session, redis, jwt, revocation]
+
+  - id: fact_01H7JXYZ8C9PQRS6T0VWXYZAB4
+    type: alternative-rejected
+    claim: "JWT with a denylist of revoked tokens was considered and rejected."
+    rationale: >
+      Denylist scaling is unbounded for long-lived tokens; pruning requires
+      knowing TTLs in advance, which defeats the purpose of stateless tokens.
+      See @alice's response to @carol in the PR review thread.
+    derivation: event
+    sources:
+      - kind: review-comment
+        repo: org/app
+        number: 1234
+        comment_id: "RC_kwDO567891"
+        url: https://github.com/org/app/pull/1234#discussion_r567891
+        author: "@carol"
+        quote: "Why not signed JWTs with a short denylist?"
+        role: introduced
+      - kind: review-comment
+        repo: org/app
+        number: 1234
+        comment_id: "RC_kwDO567892"
+        url: https://github.com/org/app/pull/1234#discussion_r567892
+        author: "@alice"
+        quote: "Denylist scaling concerns; see issue #42."
+        role: reinforced
+    validity: current
+    review_state: accepted
+    confidence: high
+    extracted_at: 2026-04-26T10:00:00Z
+    extractor_version: v1
+    tags: [jwt, denylist, alternative]
